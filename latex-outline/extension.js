@@ -29,9 +29,9 @@ async function expandInputs(uri, visited = new Set(), rootUri = uri) {
 
     // -- detection regexes (match the same cases extractLatexHierarchy cares about)
     const sectionRegex = /\\(part|chapter|section|subsection|subsubsection|annexture)(\*)?\{([^}]+)\}/;
-    const appendixRegex = /\\appendix/;
-    const frontmatterRegex = /\\frontmatter/;
-    const mainmatterRegex = /\\mainmatter/;
+    const appendixRegex = /^\s*\\appendix\s*(?:%.*)?$/;
+    const frontmatterRegex = /^\s*\\frontmatter\s*(?:%.*)?$/;
+    const mainmatterRegex = /^\s*\\mainmatter\s*(?:%.*)?$/;
     const tocRegex = /\\tableofcontents/;
     const lotRegex = /\\listoftables/;
     const lofRegex = /\\listoffigures/;
@@ -206,9 +206,9 @@ function extractLatexHierarchy(srcLines) {
 
   const lines = srcLines.map(x => x.text);
   const sectionRegex = /\\(part|chapter|section|subsection|subsubsection|annexture)(\*)?\{([^}]+)\}/;
-  const appendixRegex = /\\appendix/;
-  const frontmatterRegex = /\\frontmatter/;
-  const mainmatterRegex = /\\mainmatter/;
+  const appendixRegex = /^\s*\\appendix\s*(?:%.*)?$/;
+  const frontmatterRegex = /^\s*\\frontmatter\s*(?:%.*)?$/;
+  const mainmatterRegex = /^\s*\\mainmatter\s*(?:%.*)?$/;
   const beginDocRegex = /\\begin\{document\}/;
   const tocRegex = /\\tableofcontents/;
   const lotRegex = /\\listoftables/;
