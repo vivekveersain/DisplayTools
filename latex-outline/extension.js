@@ -42,7 +42,7 @@ async function expandInputs(uri, visited = new Set(), rootUri = uri) {
     const captionSetupTableRegex = /\\captionsetup\{[^}]*\btype\s*=\s*table\b[^}]*\}/;
     const captionSetupFigureRegex = /\\captionsetup\{[^}]*\btype\s*=\s*figure\b[^}]*\}/;
 
-    const captionRegex = /\\caption\{([^}]+)\}/;
+    const captionRegex = /\\caption(?:\s*\[([^\]]*)\])?\s*\{([^}]*)\}/;
     const bibliographyRegex = /\\bibliography\{[^}]+\}/;
     const titleRegex = /\\title\{([^}]+)\}/;
     const beginTheBibliographyRegex = /\\begin\{thebibliography\}\{[^}]*\}/;
@@ -220,7 +220,7 @@ function extractLatexHierarchy(srcLines) {
   const captionSetupTableRegex = /\\captionsetup\{[^}]*\btype\s*=\s*table\b[^}]*\}/;
   const captionSetupFigureRegex = /\\captionsetup\{[^}]*\btype\s*=\s*figure\b[^}]*\}/;
 
-  const captionRegex = /\\caption\{([^}]+)\}/;
+  const captionRegex = /\\caption(?:\s*\[([^\]]*)\])?\s*\{([^}]*)\}/;
   const bibliographyRegex = /\\bibliography\{[^}]+\}/;
   const beginTheBibliographyRegex = /\\begin\{thebibliography\}\{[^}]*\}/;
   const renewBibNameRegex = /\\renewcommand\s*\{\\bibname\}\s*\{([^}]+)\}/;
@@ -723,7 +723,7 @@ function extractLatexHierarchy(srcLines) {
         children: [],
       };
 
-            let parent =
+      let parent =
         parents.subsubsection ||
         parents.subsection ||
         parents.section ||
@@ -764,7 +764,7 @@ function extractLatexHierarchy(srcLines) {
         children: [],
       };
 
-            let parent =
+      let parent =
         parents.subsubsection ||
         parents.subsection ||
         parents.section ||
@@ -796,10 +796,17 @@ function extractLatexHierarchy(srcLines) {
       // don't continue — caption might be on same line
     }
 
-    // Now allow normal caption handling — prefers a previously-created parents.table / parents.figure
+    // Handle captions with or without optional short titles
+    // \caption{Long caption}
+    // \caption[Short caption]{Long caption}
+
     let captionMatch = captionRegex.exec(line);
+
     if (captionMatch) {
-      let captionText = captionMatch[1];
+      let captionText = captionMatch[1] !== undefined
+        ? captionMatch[1].trim()
+        : captionMatch[2].trim();
+
       if (parents.table) {
         parents.table.label = captionText;
         parents.table = null;
@@ -807,13 +814,11 @@ function extractLatexHierarchy(srcLines) {
         parents.figure.label = captionText;
         parents.figure = null;
       } else if (insideTable) {
-        // caption that belongs to table environment
         tableCaption = captionText;
       } else if (insideFigure) {
-        // caption that belongs to the (outer) figure environment
         figureCaption = captionText;
       }
-      // consume caption handling, move on
+
       continue;
     }
 
@@ -885,7 +890,7 @@ function extractLatexHierarchy(srcLines) {
       }
 
 
-            let parent =
+      let parent =
         parents.subsubsection ||
         parents.subsection ||
         parents.section ||
